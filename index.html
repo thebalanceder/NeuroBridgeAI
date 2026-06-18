@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>NeuroBridge AI — Live Camera Monitor</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#FDF8F3;--surface:#FFFFFF;--surface2:#F5EFE8;--border:#E8DDD3;--border2:#D4C8BC;
+  --text:#2C2420;--text2:#7A6B62;--text3:#B5A89E;
+  --accent:#E07B4F;--accent-light:#FAE9DF;
+  --accent2:#4A90A4;--accent2-light:#DDF0F5;
+  --green:#3D9970;--green-light:#D9F0E8;
+  --warn:#E8A030;--warn-light:#FEF3DC;
+  --danger:#D95252;--danger-light:#FDEAEA;
+  --radius:16px;--radius-sm:10px;
+  --shadow:0 2px 12px rgba(44,36,32,0.07);--shadow-lg:0 8px 32px rgba(44,36,32,0.12);
+  --font-display:'Fraunces',serif;--font:'DM Sans',sans-serif;
+}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+/* ── LANDING ── */
+#page-landing{display:flex;flex-direction:column;min-height:100vh;}
+.land-nav{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2.5rem;background:var(--surface);border-bottom:1px solid var(--border);}
+.land-nav-logo{font-family:var(--font-display);font-size:1.3rem;font-weight:600;letter-spacing:-0.01em;}
+.land-nav-logo em{font-style:italic;color:var(--accent);}
+.nav-chip{font-size:0.72rem;font-weight:500;padding:4px 12px;border-radius:100px;background:var(--green-light);color:var(--green);letter-spacing:0.03em;display:flex;align-items:center;gap:6px;}
+.nav-chip-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:hpulse 2s infinite;}
+@keyframes hpulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.4;transform:scale(1.5);}}
+
+.land-hero{flex:1;display:grid;grid-template-columns:1fr 1fr;align-items:stretch;}
+.hero-left{padding:5rem 3rem 5rem 4rem;display:flex;flex-direction:column;justify-content:center;gap:1.5rem;}
+.hero-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:0.78rem;font-weight:500;color:var(--accent);letter-spacing:0.08em;text-transform:uppercase;}
+.hero-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:hpulse 2.5s ease-in-out infinite;}
+.hero-title{font-family:var(--font-display);font-size:clamp(2.4rem,4vw,3.5rem);font-weight:300;line-height:1.15;letter-spacing:-0.02em;}
+.hero-title strong{font-weight:600;}
+.hero-title em{font-style:italic;color:var(--accent);}
+.hero-desc{font-size:1.05rem;line-height:1.7;color:var(--text2);max-width:420px;font-weight:300;}
+.hero-badges{display:flex;gap:10px;flex-wrap:wrap;}
+.hero-badge{display:inline-flex;align-items:center;gap:6px;font-size:0.8rem;font-weight:500;padding:6px 14px;border-radius:100px;background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.hero-solution{display:flex;align-items:flex-start;gap:12px;background:var(--accent2-light);border-radius:var(--radius-sm);padding:1rem 1.25rem;}
+.hero-solution-icon{font-size:1.2rem;flex-shrink:0;margin-top:2px;}
+.hero-solution-text{font-size:0.9rem;line-height:1.6;color:var(--accent2);font-weight:500;}
+.btn-start{display:inline-flex;align-items:center;gap:10px;padding:1rem 2rem;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:1rem;font-weight:600;cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;width:fit-content;}
+.btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(224,123,79,0.35);}
+.btn-start svg{transition:transform 0.2s;}
+.btn-start:hover svg{transform:translateX(3px);}
+
+.hero-right{background:var(--surface2);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:3rem;}
+.hero-right::before{content:'';position:absolute;top:-60px;right:-60px;width:280px;height:280px;border-radius:50%;background:rgba(224,123,79,0.07);}
+.hero-right::after{content:'';position:absolute;bottom:-40px;left:-40px;width:200px;height:200px;border-radius:50%;background:rgba(74,144,164,0.06);}
+.hero-mockup{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-lg);padding:1.5rem;width:100%;max-width:380px;position:relative;z-index:1;}
+.mock-header{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;}
+.mock-avatar{width:36px;height:36px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:1.1rem;}
+.mock-name{font-size:0.85rem;font-weight:600;}
+.mock-sub{font-size:0.72rem;color:var(--text3);}
+.mock-badge{margin-left:auto;font-size:0.68rem;font-weight:600;padding:3px 10px;border-radius:100px;background:var(--danger-light);color:var(--danger);}
+.mock-cam-box{background:#1a1410;border-radius:var(--radius-sm);aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;margin-bottom:1rem;overflow:hidden;position:relative;}
+.mock-cam-icon{font-size:2.5rem;opacity:0.3;}
+.mock-live-dot{position:absolute;top:10px;left:10px;width:8px;height:8px;border-radius:50%;background:#D95252;animation:hpulse 1s infinite;}
+.mock-live-label{position:absolute;top:8px;left:24px;font-size:0.65rem;font-weight:700;color:#D95252;letter-spacing:0.1em;}
+.mock-bars{display:flex;flex-direction:column;gap:8px;}
+.mock-bar-row{display:flex;align-items:center;gap:10px;}
+.mock-bar-label{font-size:0.72rem;color:var(--text2);width:68px;flex-shrink:0;}
+.mock-bar-track{flex:1;height:6px;background:var(--surface2);border-radius:100px;overflow:hidden;}
+.mock-bar-fill{height:100%;border-radius:100px;}
+.mock-bar-val{font-size:0.72rem;font-weight:600;width:30px;text-align:right;flex-shrink:0;}
+
+.land-features{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border-top:1px solid var(--border);}
+.feat-item{background:var(--surface);padding:2rem 2.5rem;display:flex;gap:1rem;align-items:flex-start;}
+.feat-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+.feat-title{font-size:0.9rem;font-weight:600;margin-bottom:4px;}
+.feat-desc{font-size:0.82rem;color:var(--text2);line-height:1.6;}
+@media(max-width:768px){.land-hero{grid-template-columns:1fr;}.hero-right{display:none;}.hero-left{padding:3rem 1.5rem;}.land-features{grid-template-columns:1fr;}.land-nav{padding:1rem 1.5rem;}}
+
+/* ── DASHBOARD ── */
+#page-dashboard{display:none;min-height:100vh;flex-direction:column;}
+.dash-nav{display:flex;align-items:center;justify-content:space-between;padding:1rem 2rem;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50;}
+.dash-nav-logo{font-family:var(--font-display);font-size:1.1rem;font-weight:600;letter-spacing:-0.01em;}
+.dash-nav-logo em{font-style:italic;color:var(--accent);}
+.dash-nav-right{display:flex;align-items:center;gap:12px;}
+.live-indicator{display:none;align-items:center;gap:6px;font-size:0.75rem;font-weight:700;color:var(--danger);letter-spacing:0.08em;}
+.live-indicator.show{display:flex;}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--danger);animation:hpulse 1s infinite;}
+.btn-ghost{font-family:var(--font);font-size:0.82rem;font-weight:500;padding:7px 16px;border:1px solid var(--border2);background:transparent;color:var(--text2);border-radius:var(--radius-sm);cursor:pointer;transition:all 0.2s;}
+.btn-ghost:hover{background:var(--surface2);color:var(--text);}
+
+.dash-layout{display:grid;grid-template-columns:1fr 360px;gap:0;align-items:start;}
+.dash-main{padding:1.75rem 2rem;display:flex;flex-direction:column;gap:1.5rem;border-right:1px solid var(--border);min-height:calc(100vh - 60px);}
+.dash-sidebar{padding:1.75rem 1.5rem;display:flex;flex-direction:column;gap:1.25rem;}
+@media(max-width:900px){.dash-layout{grid-template-columns:1fr;}.dash-main{border-right:none;padding:1.25rem;}.dash-sidebar{padding:1.25rem;}}
+.section-title{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:0.75rem;}
+
+/* Camera start screen */
+.cam-start-card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);padding:3rem 2rem;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1.25rem;}
+.cam-start-icon{width:80px;height:80px;border-radius:50%;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:2.2rem;}
+.cam-start-title{font-family:var(--font-display);font-size:1.5rem;font-weight:300;}
+.cam-start-title strong{font-weight:600;}
+.cam-start-desc{font-size:0.9rem;color:var(--text2);line-height:1.6;max-width:380px;}
+.cam-permission-note{display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text3);background:var(--surface2);padding:8px 14px;border-radius:var(--radius-sm);}
+.btn-cam-start{display:inline-flex;align-items:center;gap:10px;padding:1rem 2.5rem;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-cam-start:hover{background:#c96b3e;transform:translateY(-2px);box-shadow:0 8px 24px rgba(224,123,79,0.3);}
+
+/* Video + Canvas */
+.video-analysis-box{background:var(--surface);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);}
+.vab-header{display:flex;align-items:center;justify-content:space-between;padding:1rem 1.25rem;border-bottom:1px solid var(--border);}
+.vab-session-info{display:flex;align-items:center;gap:10px;}
+.vab-session-icon{width:34px;height:34px;border-radius:8px;background:var(--accent-light);display:flex;align-items:center;justify-content:center;font-size:1rem;}
+.vab-session-name{font-size:0.85rem;font-weight:600;}
+.vab-session-sub{font-size:0.72rem;color:var(--text3);}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-size:0.75rem;font-weight:600;padding:5px 12px;border-radius:100px;}
+.status-pill.idle{background:var(--surface2);color:var(--text3);}
+.status-pill.running{background:var(--danger-light);color:var(--danger);}
+.status-pill.done{background:var(--green-light);color:var(--green);}
+.status-dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+.status-dot.pulse{animation:hpulse 1s infinite;}
+
+/* Camera canvas area — webcam is mirrored */
+.canvas-wrap{position:relative;background:#0e0b08;aspect-ratio:16/9;overflow:hidden;}
+#cam-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transform:scaleX(-1);} /* mirror */
+#pose-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;transform:scaleX(-1);} /* mirror canvas too */
+
+/* HUD overlays */
+.hud-fps{position:absolute;top:10px;left:10px;background:rgba(0,0,0,0.6);color:#7FEBA0;font-family:monospace;font-size:0.7rem;padding:3px 9px;border-radius:6px;z-index:10;display:none;}
+.hud-live{position:absolute;top:10px;right:10px;display:none;align-items:center;gap:6px;background:rgba(217,82,82,0.85);color:#fff;font-size:0.68rem;font-weight:700;padding:4px 10px;border-radius:100px;letter-spacing:0.08em;z-index:10;}
+.hud-live.show{display:flex;}
+.hud-live-dot{width:6px;height:6px;border-radius:50%;background:#fff;animation:hpulse 1s infinite;}
+.hud-frame{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,0.5);color:#888;font-family:monospace;font-size:0.65rem;padding:3px 8px;border-radius:5px;z-index:10;display:none;}
+
+/* Proc overlay */
+.proc-overlay{position:absolute;inset:0;background:rgba(14,11,8,0.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;z-index:20;opacity:0;pointer-events:none;transition:opacity 0.3s;}
+.proc-overlay.active{opacity:1;pointer-events:all;}
+.proc-spinner{width:44px;height:44px;border:3px solid rgba(224,123,79,0.2);border-top-color:var(--accent);border-radius:50%;animation:spin 0.9s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.proc-label{font-size:0.9rem;color:#f5dfd0;font-weight:500;}
+.proc-sublabel{font-size:0.75rem;color:#9a7060;font-family:monospace;letter-spacing:0.04em;}
+
+/* Live metrics strip */
+.live-metrics{display:none;border-top:1px solid var(--border);}
+.live-metrics.show{display:flex;}
+.lm-item{flex:1;padding:0.7rem 1rem;text-align:center;border-right:1px solid var(--border);}
+.lm-item:last-child{border-right:none;}
+.lm-label{font-size:0.62rem;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--text3);margin-bottom:3px;}
+.lm-val{font-size:1.25rem;font-weight:700;font-family:var(--font-display);}
+.lm-bar{height:3px;border-radius:100px;margin-top:5px;background:var(--surface2);overflow:hidden;}
+.lm-bar-fill{height:100%;border-radius:100px;transition:width 0.4s ease;}
+
+/* Controls */
+.vab-controls{display:flex;align-items:center;gap:10px;padding:0.875rem 1.25rem;border-top:1px solid var(--border);}
+.btn-stop-cam{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:0.75rem 1.5rem;background:var(--danger);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-stop-cam:hover{background:#b93e3e;transform:translateY(-1px);}
+.btn-pause-cam{padding:0.75rem 1rem;background:var(--warn-light);border:1px solid rgba(232,160,48,0.3);color:var(--warn);border-radius:var(--radius-sm);font-family:var(--font);font-size:0.85rem;font-weight:600;cursor:pointer;transition:all 0.2s;}
+.btn-pause-cam:hover{background:var(--warn);color:#fff;}
+.btn-switch-cam{padding:0.75rem 1rem;background:var(--surface2);border:1px solid var(--border);color:var(--text2);border-radius:var(--radius-sm);font-family:var(--font);font-size:0.82rem;font-weight:500;cursor:pointer;transition:all 0.2s;}
+.btn-switch-cam:hover{background:var(--border);color:var(--text);}
+
+/* Sidebar */
+.scard{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+.scard-body{padding:1rem 1.25rem;}
+.empty-state{font-size:0.85rem;color:var(--text3);text-align:center;padding:1.5rem 0;}
+.beh-item{display:flex;align-items:center;gap:10px;padding:0.65rem 0;border-bottom:1px solid var(--border);opacity:0;transform:translateX(-6px);transition:all 0.3s;}
+.beh-item:last-child{border-bottom:none;}
+.beh-item.show{opacity:1;transform:translateX(0);}
+.beh-bullet{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.beh-text{font-size:0.83rem;color:var(--text);flex:1;line-height:1.4;}
+.beh-conf{font-size:0.7rem;font-weight:600;padding:2px 7px;border-radius:4px;}
+.beh-conf.high{background:var(--danger-light);color:var(--danger);}
+.beh-conf.med{background:var(--warn-light);color:var(--warn);}
+.beh-conf.low{background:var(--surface2);color:var(--text3);}
+.live-tag{font-size:0.58rem;font-weight:700;padding:1px 5px;border-radius:3px;background:var(--green-light);color:var(--green);letter-spacing:0.05em;flex-shrink:0;}
+.bw-row{margin-bottom:0.875rem;opacity:0;transition:opacity 0.4s;}
+.bw-row:last-child{margin-bottom:0;}
+.bw-row.show{opacity:1;}
+.bw-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.bw-lbl{font-size:0.82rem;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.bw-lbl-dot{width:8px;height:8px;border-radius:50%;}
+.bw-pct{font-size:0.82rem;font-weight:700;}
+.bw-track{height:8px;background:var(--surface2);border-radius:100px;overflow:hidden;}
+.bw-fill{height:100%;border-radius:100px;width:0;transition:width 0.5s ease;}
+.eeg-band{margin-bottom:0.75rem;opacity:0;transition:opacity 0.4s;}
+.eeg-band.show{opacity:1;}
+.eeg-band-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;}
+.eeg-band-lbl{font-size:0.78rem;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:5px;}
+.eeg-band-dot{width:7px;height:7px;border-radius:50%;}
+.eeg-band-val{font-size:0.75rem;font-weight:700;}
+.eeg-band-track{height:6px;background:var(--surface2);border-radius:100px;overflow:hidden;}
+.eeg-band-fill{height:100%;border-radius:100px;width:0;transition:width 0.4s ease;}
+
+/* ── Brainwave Canvas Charts ── */
+.bw-chart-section{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);}
+.bw-chart-title{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:0.5rem;}
+.bw-canvas-wrap{background:var(--surface);border-radius:var(--radius-sm);padding:0.75rem;box-shadow:var(--shadow);margin-bottom:0.75rem;}
+.bw-canvas-wrap canvas{width:100%;display:block;border-radius:6px;}
+.bw-band-toggles{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:0.75rem;}
+.bw-band-toggle{display:flex;align-items:center;gap:4px;font-size:0.7rem;font-weight:500;cursor:pointer;}
+.bw-band-toggle input{accent-color:var(--accent);}
+.bw-ml-section{margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border);}
+.bw-ml-title{font-size:0.72rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--text3);margin-bottom:0.5rem;}
+.bw-ml-rec{background:var(--surface2);border-radius:var(--radius-sm);padding:0.75rem;margin-bottom:0.5rem;border-left:3px solid var(--accent2);}
+.bw-ml-rec.success{border-left-color:var(--green);background:var(--green-light);}
+.bw-ml-rec.warning{border-left-color:var(--warn);background:var(--warn-light);}
+.bw-ml-rec.alert{border-left-color:var(--danger);background:var(--danger-light);}
+.bw-ml-rec-title{font-size:0.8rem;font-weight:600;margin-bottom:3px;}
+.bw-ml-rec-desc{font-size:0.75rem;color:var(--text2);line-height:1.5;}
+.bw-ml-insights{margin-top:0.75rem;}
+.bw-ml-insight{background:var(--accent2-light);border-radius:var(--radius-sm);padding:0.6rem 0.75rem;margin-bottom:0.4rem;}
+.bw-ml-insight-title{font-size:0.78rem;font-weight:600;margin-bottom:2px;}
+.bw-ml-insight-desc{font-size:0.72rem;color:var(--accent2);}
+.bw-session-controls{display:flex;align-items:center;gap:8px;margin-top:0.75rem;}
+.bw-session-btn{padding:6px 14px;border-radius:var(--radius-sm);font-size:0.75rem;font-weight:600;border:none;cursor:pointer;font-family:var(--font);transition:all 0.2s;}
+.bw-session-btn.primary{background:var(--danger);color:#fff;}
+.bw-session-btn.primary:hover{background:#b93e3e;}
+.bw-session-btn.secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border);}
+.bw-session-btn.secondary:hover{background:var(--border);}
+.bw-session-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.bw-session-timer{font-size:0.72rem;color:var(--text3);font-family:monospace;margin-left:auto;}
+.emotion-state{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:100px;font-size:0.78rem;font-weight:700;margin-bottom:8px;}
+.emotion-state.focused{background:#DDF0F5;color:#2A5A6B;}
+.emotion-state.relaxed{background:#D9F0E8;color:#2D7A5A;}
+.emotion-state.stressed{background:#FDEAEA;color:#B93E3E;}
+.emotion-state.drowsy{background:#FEF3DC;color:#A07820;}
+.emotion-state.alert{background:#FAE9DF;color:#C06030;}
+.emotion-state.neutral{background:var(--surface2);color:var(--text2);}
+.vital-item{display:flex;align-items:center;gap:10px;padding:0.5rem 0;border-bottom:1px solid var(--border);}
+.vital-item:last-child{border-bottom:none;}
+.vital-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0;}
+.vital-label{font-size:0.78rem;color:var(--text2);flex:1;}
+.vital-value{font-size:0.85rem;font-weight:700;}
+.vital-unit{font-size:0.68rem;font-weight:500;color:var(--text3);}
+.insight-box{background:var(--accent2-light);border-radius:var(--radius-sm);padding:1rem;}
+.insight-label{font-size:0.7rem;font-weight:600;text-transform:uppercase;letter-spacing:0.1em;color:var(--accent2);margin-bottom:6px;}
+.insight-msg{font-size:0.87rem;line-height:1.65;color:#2A5A6B;}
+.alert-box{border-radius:var(--radius-sm);padding:1rem 1.25rem;}
+.alert-box.high{background:var(--danger-light);border:1px solid rgba(217,82,82,0.2);}
+.alert-box.med{background:var(--warn-light);border:1px solid rgba(232,160,48,0.2);}
+.alert-inner{display:flex;gap:12px;align-items:flex-start;}
+.alert-big-icon{font-size:1.4rem;flex-shrink:0;}
+.alert-title{font-size:0.9rem;font-weight:700;margin-bottom:3px;}
+.alert-box.high .alert-title{color:var(--danger);}
+.alert-box.med .alert-title{color:var(--warn);}
+.alert-action-text{font-size:0.8rem;color:var(--text2);line-height:1.5;}
+.btn-notify{display:flex;align-items:center;gap:6px;width:100%;margin-top:0.875rem;padding:0.65rem 1rem;background:var(--danger);color:#fff;border:none;border-radius:var(--radius-sm);font-family:var(--font);font-size:0.82rem;font-weight:600;cursor:pointer;justify-content:center;transition:opacity 0.2s;}
+.btn-notify:hover{opacity:0.85;}
+.btn-notify.med-style{background:var(--warn);}
+
+/* Session timer */
+.session-timer{font-size:0.78rem;color:var(--text2);font-family:monospace;}
+</style>
+</head>
+<body>
+
+<!-- LANDING -->
+<div id="page-landing">
+  <nav class="land-nav">
+    <div class="land-nav-logo">Neuro<em>Bridge</em> AI</div>
+    <div class="nav-chip"><div class="nav-chip-dot"></div>Live Camera</div>
+  </nav>
+  <div class="land-hero">
+    <div class="hero-left">
+      <div class="hero-eyebrow"><div class="hero-dot"></div>Child Behavior Intelligence</div>
+      <h1 class="hero-title">Helping caregivers <em>understand</em><br>what children <strong>can't say</strong></h1>
+      <p class="hero-desc">Autistic children often can't express stress, sensory overload, or emotional distress. NeuroBridge reads the body signals caregivers miss — in real time from your camera.</p>
+      <div class="hero-badges">
+        <div class="hero-badge">📷 Live webcam</div>
+        <div class="hero-badge">🦾 33-point skeleton</div>
+        <div class="hero-badge">⚡ Real-time AI</div>
+      </div>
+      <div class="hero-solution">
+        <div class="hero-solution-icon">💡</div>
+        <div class="hero-solution-text">Point your camera at the child — MediaPipe detects 33 body keypoints every frame, drawing a live skeleton and computing stress, attention, and calmness metrics in real time.</div>
+      </div>
+      <button class="btn-start" onclick="showDashboard()">
+        Start Live Session
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <div class="hero-right">
+      <div class="hero-mockup">
+        <div class="mock-header">
+          <div class="mock-avatar">📷</div>
+          <div><div class="mock-name">Live Session — Camera</div><div class="mock-sub">Real-time · 33 keypoints</div></div>
+          <div class="mock-badge">● LIVE</div>
+        </div>
+        <div class="mock-cam-box">
+          <div class="mock-cam-icon">📷</div>
+          <div class="mock-live-dot"></div>
+          <div class="mock-live-label">LIVE</div>
+        </div>
+        <div class="mock-bars">
+          <div class="mock-bar-row"><div class="mock-bar-label">Stress</div><div class="mock-bar-track"><div class="mock-bar-fill" style="width:75%;background:#D95252;"></div></div><div class="mock-bar-val" style="color:#D95252;">75%</div></div>
+          <div class="mock-bar-row"><div class="mock-bar-label">Attention</div><div class="mock-bar-track"><div class="mock-bar-fill" style="width:40%;background:#E8A030;"></div></div><div class="mock-bar-val" style="color:#E8A030;">40%</div></div>
+          <div class="mock-bar-row"><div class="mock-bar-label">Calmness</div><div class="mock-bar-track"><div class="mock-bar-fill" style="width:25%;background:#4A90A4;"></div></div><div class="mock-bar-val" style="color:#4A90A4;">25%</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="land-features">
+    <div class="feat-item"><div class="feat-icon" style="background:#DDF0F5;">📷</div><div><div class="feat-title">Live Webcam Feed</div><div class="feat-desc">No upload needed. Your camera streams directly into MediaPipe — zero latency between the child and the analysis.</div></div></div>
+    <div class="feat-item"><div class="feat-icon" style="background:#FAE9DF;">🦾</div><div><div class="feat-title">33-Point Skeleton Overlay</div><div class="feat-desc">Every joint and limb tracked frame-by-frame at up to 30fps. Colored by body region — arms in blue, body in orange.</div></div></div>
+    <div class="feat-item"><div class="feat-icon" style="background:#D9F0E8;">🔔</div><div><div class="feat-title">Instant Stress Alerts</div><div class="feat-desc">Stress, attention, and calmness metrics update live. Caregiver alerts fire automatically the moment thresholds are crossed.</div></div></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="page-dashboard" style="display:none;flex-direction:column;">
+  <nav class="dash-nav">
+    <div class="dash-nav-logo">Neuro<em>Bridge</em> AI</div>
+    <div class="dash-nav-right">
+      <div class="live-indicator" id="live-indicator"><div class="live-dot"></div>LIVE</div>
+      <div class="session-timer" id="session-timer">00:00</div>
+      <button class="btn-ghost" onclick="stopAndGoBack()">← End Session</button>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <!-- MAIN -->
+    <div class="dash-main">
+
+      <!-- Camera start screen -->
+      <div id="cam-start-screen">
+        <div class="cam-start-card">
+          <div class="cam-start-icon">📷</div>
+          <div>
+            <div class="cam-start-title">Start <strong>Live Camera</strong> Session</div>
+          </div>
+          <div class="cam-start-desc">NeuroBridge will access your webcam and begin real-time pose estimation immediately. Place the child in frame and press Start.</div>
+          <div class="cam-permission-note">🔒 Camera is processed locally — no video is uploaded or stored.</div>
+          <button class="btn-cam-start" onclick="startCamera()">
+            📷 Start Camera
+          </button>
+        </div>
+      </div>
+
+      <!-- Live video area -->
+      <div id="analysis-area" style="display:none;">
+        <div class="section-title">Live Pose Estimation — Webcam Feed</div>
+        <div class="video-analysis-box">
+          <div class="vab-header">
+            <div class="vab-session-info">
+              <div class="vab-session-icon">📷</div>
+              <div>
+                <div class="vab-session-name">Live Camera Session</div>
+                <div class="vab-session-sub" id="cam-label">Initializing...</div>
+              </div>
+            </div>
+            <div class="status-pill idle" id="status-pill">
+              <div class="status-dot" id="status-dot"></div>
+              <span id="status-text">Starting...</span>
+            </div>
+          </div>
+
+          <div class="canvas-wrap" id="canvas-wrap">
+            <video id="cam-video" playsinline muted autoplay></video>
+            <canvas id="pose-canvas"></canvas>
+            <div class="hud-fps" id="hud-fps">0 fps</div>
+            <div class="hud-live" id="hud-live"><div class="hud-live-dot"></div>LIVE</div>
+            <div class="hud-frame" id="hud-frame">frame 0</div>
+            <div class="proc-overlay" id="proc-overlay">
+              <div class="proc-spinner"></div>
+              <div class="proc-label" id="proc-label">Loading pose model...</div>
+              <div class="proc-sublabel" id="proc-sublabel">Downloading MediaPipe weights</div>
+            </div>
+          </div>
+
+          <!-- Live metrics strip -->
+          <div class="live-metrics" id="live-metrics">
+            <div class="lm-item">
+              <div class="lm-label">Stress</div>
+              <div class="lm-val" id="lm-stress" style="color:var(--danger);">—</div>
+              <div class="lm-bar"><div class="lm-bar-fill" id="lm-stress-bar" style="background:var(--danger);width:0%;"></div></div>
+            </div>
+            <div class="lm-item">
+              <div class="lm-label">Attention</div>
+              <div class="lm-val" id="lm-attn" style="color:var(--warn);">—</div>
+              <div class="lm-bar"><div class="lm-bar-fill" id="lm-attn-bar" style="background:var(--warn);width:0%;"></div></div>
+            </div>
+            <div class="lm-item">
+              <div class="lm-label">Calmness</div>
+              <div class="lm-val" id="lm-calm" style="color:var(--accent2);">—</div>
+              <div class="lm-bar"><div class="lm-bar-fill" id="lm-calm-bar" style="background:var(--accent2);width:0%;"></div></div>
+            </div>
+            <div class="lm-item">
+              <div class="lm-label">Motion</div>
+              <div class="lm-val" id="lm-motion" style="color:var(--text2);">—</div>
+              <div class="lm-bar"><div class="lm-bar-fill" id="lm-motion-bar" style="background:var(--text2);width:0%;"></div></div>
+            </div>
+          </div>
+
+          <div class="vab-controls">
+            <button class="btn-stop-cam" onclick="stopCamera()">⏹ Stop Camera</button>
+            <button class="btn-pause-cam" id="btn-pause" onclick="togglePause()">⏸ Pause</button>
+            <button class="btn-switch-cam" onclick="switchCamera()">🔄 Flip</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SIDEBAR -->
+    <div class="dash-sidebar">
+      <div>
+        <div class="section-title">Live Detected Behaviors</div>
+        <div class="scard"><div class="scard-body" id="beh-body"><div class="empty-state">Start camera to detect behaviors</div></div></div>
+      </div>
+      <div>
+        <div class="section-title">🧠 Real EEG Brainwaves</div>
+        <div class="scard"><div class="scard-body" id="eeg-body">
+          <div class="empty-state" id="eeg-empty">Connect Neuro headset to see live brainwave data</div>
+        </div></div>
+      </div>
+
+      <!-- EEG Canvas Charts -->
+      <div id="bw-charts-wrap" style="display:none;">
+        <div class="section-title">📈 Brainwave Charts</div>
+        <div class="scard"><div class="scard-body">
+          <div class="bw-band-toggles" id="bandToggles"></div>
+          <div class="bw-canvas-wrap">
+            <div class="bw-chart-title">EEG Frequency Bands</div>
+            <canvas id="eegChart" width="320" height="180"></canvas>
+          </div>
+          <div class="bw-canvas-wrap">
+            <div class="bw-chart-title">Attention & Meditation Over Time</div>
+            <canvas id="emotionChart" width="320" height="140"></canvas>
+          </div>
+          <div class="bw-canvas-wrap">
+            <div class="bw-chart-title">❤️ Heart Rate (BPM)</div>
+            <canvas id="heartRateChart" width="320" height="140"></canvas>
+          </div>
+        </div></div>
+      </div>
+
+      <!-- ML Personalization -->
+      <div id="bw-ml-wrap" style="display:none;">
+        <div class="section-title">🤖 AI Personalization</div>
+        <div class="scard"><div class="scard-body">
+          <div id="mlRecommendations"><div class="empty-state">Connect headset for recommendations</div></div>
+          <div class="bw-ml-insights" id="mlInsights" style="display:none;">
+            <div class="bw-ml-title">📊 Your Patterns</div>
+            <div id="mlInsightsContent"></div>
+          </div>
+          <div class="bw-session-controls">
+            <button class="bw-session-btn primary" id="startSessionBtn" onclick="startBrainwaveSession()">🔴 Start Session</button>
+            <button class="bw-session-btn secondary" id="endSessionBtn" onclick="endBrainwaveSession()" disabled>⏹️ End</button>
+            <span class="bw-session-timer" id="sessionTimer">00:00:00</span>
+          </div>
+        </div></div>
+      </div>
+
+      <div id="emotion-wrap" style="display:none;">
+        <div class="section-title">Emotion Analysis</div>
+        <div class="scard"><div class="scard-body">
+          <div class="insight-box" id="emotion-box">
+            <div class="insight-label">🎯 Live Emotion Assessment</div>
+            <div class="insight-msg" id="emotion-msg">—</div>
+          </div>
+        </div></div>
+      </div>
+      <div id="vitals-wrap" style="display:none;">
+        <div class="section-title">Patient Vitals</div>
+        <div class="scard"><div class="scard-body" id="vitals-body">
+          <div class="empty-state" id="vitals-empty">Waiting for vitals data</div>
+        </div></div>
+      </div>
+      <div>
+        <div class="section-title">Pose-Based Brainwave Simulation</div>
+        <div class="scard"><div class="scard-body" id="bw-body"><div class="empty-state">Start camera to see levels</div></div></div>
+      </div>
+      <div id="insight-wrap" style="display:none;">
+        <div class="section-title">AI Insight</div>
+        <div class="scard"><div class="scard-body">
+          <div class="insight-box">
+            <div class="insight-label">🧠 Live Assessment</div>
+            <div class="insight-msg" id="insight-msg">—</div>
+          </div>
+        </div></div>
+      </div>
+      <div id="alert-wrap" style="display:none;">
+        <div class="section-title">Caregiver Alert</div>
+        <div class="scard"><div class="scard-body">
+          <div class="alert-box" id="alert-box">
+            <div class="alert-inner">
+              <div class="alert-big-icon" id="alert-icon">⚠️</div>
+              <div>
+                <div class="alert-title" id="alert-title">—</div>
+                <div class="alert-action-text" id="alert-sub">—</div>
+              </div>
+            </div>
+            <button class="btn-notify" id="notify-btn" onclick="notifyClick(this)">🔔 Notify Caregiver</button>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+<script>
+/* ─── Navigation ─── */
+function showDashboard(){
+  document.getElementById('page-landing').style.display='none';
+  document.getElementById('page-dashboard').style.display='flex';
+}
+function stopAndGoBack(){
+  stopCamera();
+  document.getElementById('page-landing').style.display='flex';
+  document.getElementById('page-dashboard').style.display='none';
+  resetState();
+}
+
+/* ─── State ─── */
+let poseModel = null;
+let camStream = null;
+let rafId = null;
+let isRunning = false;
+let isPaused = false;
+let poseInFlight = false;
+let useFrontCam = true;
+
+let frameCount = 0, totalFrames = 0, fpsVal = 0;
+let lastFpsTime = performance.now();
+let sessionStart = null;
+let timerInterval = null;
+
+/* Metric accumulators */
+const BUF = 90;
+let movBuf = [], velBuf = [];
+let highVelFrames = 0, repMotionFrames = 0, alertFired = false;
+let sStress = 50, sAttn = 50, sCalm = 30;
+let bwInited = false, lastBehTime = 0;
+
+/* ─── Pose results callback ─── */
+function onPoseResults(results) {
+  poseInFlight = false;
+  const canvas = document.getElementById('pose-canvas');
+  const ctx = canvas.getContext('2d');
+  
+  // 1. Clear and Match resolution exactly to video source for accuracy
+  const video = document.getElementById('cam-video');
+  if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+  }
+
+  ctx.save();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (results.poseLandmarks) {
+    // 2. Draw Skeleton using official MediaPipe Drawing Utils
+    // Arms/Hands in blueish color
+    drawConnectors(ctx, results.poseLandmarks, POSE_CONNECTIONS, {
+      color: '#4A90A4',
+      lineWidth: 4
+    });
+    // Points in accent color
+    drawLandmarks(ctx, results.poseLandmarks, {
+      color: '#E07B4F',
+      lineWidth: 2,
+      radius: (data) => {
+        // Make face points smaller, joints larger
+        return data.index <= 10 ? 2 : 5;
+      }
+    });
+
+    // 3. Compute Bio-Metrics
+    const m = computeMetrics(results.poseLandmarks);
+    updateUI(m);
+    callGroqAI(results.poseLandmarks);
+  }
+  ctx.restore();
+}
+
+/* ─── Accuracy-Optimized Metrics ─── */
+function computeMetrics(lm) {
+  // Use wrists (15, 16) for motion tracking
+  const lw = lm[15], rw = lm[16];
+  let vel = 0;
+
+  if (lw && rw && lw.visibility > 0.5 && rw.visibility > 0.5) {
+    const cur = { lx: lw.x, ly: lw.y, rx: rw.x, ry: rw.y };
+    if (movBuf.length > 0) {
+      const p = movBuf[movBuf.length - 1];
+      const dlx = cur.lx - p.lx, dly = cur.ly - p.ly;
+      const drx = cur.rx - p.rx, dry = cur.ry - p.ry;
+      vel = (Math.sqrt(dlx * dlx + dly * dly) + Math.sqrt(drx * drx + dry * dry)) / 2;
+    }
+    movBuf.push(cur); if (movBuf.length > BUF) movBuf.shift();
+  }
+  
+  velBuf.push(vel); if (velBuf.length > BUF) velBuf.shift();
+  const avg = velBuf.reduce((a, b) => a + b, 0) / Math.max(velBuf.length, 1);
+  
+  if (vel > 0.01) highVelFrames++;
+  totalFrames++;
+
+  // Simple variance check for repetitive motion
+  let varV = 0;
+  if (velBuf.length > 20) {
+    varV = velBuf.reduce((s, v) => s + (v - avg) ** 2, 0) / velBuf.length;
+  }
+  const isRep = (varV < 0.00002 && avg > 0.004);
+  if (isRep) repMotionFrames++;
+
+  const mot = Math.min(100, Math.round(avg * 5000));
+  const stress = Math.min(98, Math.max(10, 30 + (mot * 0.7) + (highVelFrames / totalFrames * 50)));
+  const attn = Math.max(5, Math.min(95, 80 - (mot * 0.6)));
+  const calm = Math.max(5, Math.min(95, 100 - stress));
+
+  // Smoothing
+  const alpha = 0.15;
+  sStress = sStress * (1 - alpha) + stress * alpha;
+  sAttn = sAttn * (1 - alpha) + attn * alpha;
+  sCalm = sCalm * (1 - alpha) + calm * alpha;
+
+  return { 
+    stress: Math.round(sStress), 
+    attn: Math.round(sAttn), 
+    calm: Math.round(sCalm), 
+    motion: mot, 
+    isRep 
+  };
+}
+
+/* ─── rAF loop ─── */
+function rafLoop() {
+  if (!isRunning) return;
+  rafId = requestAnimationFrame(rafLoop);
+  if (isPaused) return;
+
+  const vid = document.getElementById('cam-video');
+  if (vid.readyState < 2) return;
+
+  if (!poseInFlight && poseModel) {
+    poseInFlight = true;
+    poseModel.send({ image: vid }).catch(() => { poseInFlight = false; });
+  }
+
+  // FPS Logic
+  frameCount++;
+  const now = performance.now();
+  if (now - lastFpsTime >= 1000) {
+    fpsVal = Math.round(frameCount * 1000 / (now - lastFpsTime));
+    frameCount = 0; lastFpsTime = now;
+    document.getElementById('hud-fps').textContent = fpsVal + ' fps';
+    document.getElementById('hud-frame').textContent = 'frame ' + totalFrames;
+  }
+}
+
+/* ─── UI update ─── */
+function updateUI(m) {
+  document.getElementById('live-metrics').classList.add('show');
+  setMetric('stress', m.stress);
+  setMetric('attn', m.attn);
+  setMetric('calm', m.calm);
+  setMetric('motion', Math.min(100, m.motion));
+
+  // Update Brainwaves
+  if (!bwInited) initBrainwaveUI();
+  
+  const bwMap = { stress: m.stress, attn: m.attn, calm: m.calm };
+  Object.keys(bwMap).forEach(id => {
+    const ve = document.getElementById('bwv-' + id);
+    const fe = document.getElementById('bwf-' + id);
+    if (ve) ve.textContent = bwMap[id] + '%';
+    if (fe) fe.style.width = bwMap[id] + '%';
+  });
+
+  const now = Date.now();
+  if (now - lastBehTime > 1500) {
+    lastBehTime = now;
+    updateBehaviors(m);
+  }
+  updateInsightAndAlert(m);
+}
+
+function initBrainwaveUI() {
+  const sb = document.getElementById('bw-body');
+  bwInited = true; sb.innerHTML = '';
+  const configs = [
+    { id: 'stress', label: 'Stress Level', color: '#D95252' },
+    { id: 'attn', label: 'Attention', color: '#E8A030' },
+    { id: 'calm', label: 'Calmness', color: '#4A90A4' }
+  ];
+  configs.forEach((w, i) => {
+    const el = document.createElement('div');
+    el.className = 'bw-row';
+    el.innerHTML = `<div class="bw-top"><div class="bw-lbl"><div class="bw-lbl-dot" style="background:${w.color};"></div>${w.label}</div><div class="bw-pct" id="bwv-${w.id}" style="color:${w.color};">0%</div></div><div class="bw-track"><div class="bw-fill" id="bwf-${w.id}" style="background:${w.color};width:0%;"></div></div>`;
+    sb.appendChild(el);
+    setTimeout(() => el.classList.add('show'), i * 120);
+  });
+}
+
+function setMetric(id, val) {
+  const ve = document.getElementById('lm-' + id);
+  const be = document.getElementById('lm-' + id + '-bar');
+  if (ve) ve.textContent = val + '%';
+  if (be) be.style.width = val + '%';
+}
+
+function updateBehaviors(m) {
+  const bb = document.getElementById('beh-body');
+  bb.innerHTML = '';
+  const behs = [];
+  if (m.isRep) behs.push({ t: 'Repetitive motion detected', c: '#E8A030', l: 'high' });
+  if (m.stress > 65) behs.push({ t: 'Physiological stress signal', c: '#D95252', l: 'high' });
+  if (m.motion > 40) behs.push({ t: 'High psychomotor agitation', c: '#D95252', l: 'med' });
+  behs.push({ t: 'Tracking pose stability', c: '#3D9970', l: 'low' });
+
+  behs.forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'beh-item';
+    el.innerHTML = `<div class="beh-bullet" style="background:${b.c};"></div><div class="beh-text">${b.t}</div><span class="live-tag">LIVE</span><div class="beh-conf ${b.l}">${b.l.toUpperCase()}</div>`;
+    bb.appendChild(el);
+    setTimeout(() => el.classList.add('show'), i * 80);
+  });
+}
+
+function updateInsightAndAlert(m) {
+  const isHigh = m.stress >= 65;
+  document.getElementById('insight-wrap').style.display = 'block';
+  document.getElementById('insight-msg').textContent = isHigh
+    ? 'Significant increase in motion and stress markers detected. High probability of sensory overload.'
+    : 'Child appears regulated. Pose stability is within normal emotional baseline.';
+
+  if (!alertFired && isHigh) {
+    alertFired = true;
+    const ab = document.getElementById('alert-box');
+    ab.className = 'alert-box high';
+    document.getElementById('alert-title').textContent = 'High Stress Alert';
+    document.getElementById('alert-sub').textContent = 'Movement patterns suggest distress. Consider a low-stimulus environment.';
+    document.getElementById('alert-wrap').style.display = 'block';
+  }
+}
+
+/* ─── Camera and Model Initialization ─── */
+function startCamera() {
+  document.getElementById('cam-start-screen').style.display = 'none';
+  document.getElementById('analysis-area').style.display = 'block';
+  showOverlay(true, 'Initializing Camera...', 'Checking hardware access');
+  openCamera();
+}
+
+async function openCamera() {
+  const constraints = {
+    video: {
+      facingMode: useFrontCam ? 'user' : 'environment',
+      width: { ideal: 1280 },
+      height: { ideal: 720 }
+    }
+  };
+
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia(constraints);
+    const vid = document.getElementById('cam-video');
+    vid.srcObject = camStream;
+    vid.onloadedmetadata = () => {
+      vid.play();
+      document.getElementById('cam-label').textContent = camStream.getVideoTracks()[0].label;
+      initPoseModel();
+    };
+  } catch (err) {
+    showOverlay(false);
+    setStatus('idle', 'Error Accessing Camera');
+  }
+}
+
+async function initPoseModel() {
+  showOverlay(true, 'Loading Neural Network...', 'Configuring Heavy Pose Model (Level 2)');
+  setStatus('running', 'Loading AI...');
+
+  poseModel = new Pose({
+    locateFile: (file) => `https://cdn.jsdelivr.net/npm/@mediapipe/pose/${file}`
+  });
+
+  // HIGHEST ACCURACY SETTINGS
+  poseModel.setOptions({
+    modelComplexity: 2,       // 0: Lite, 1: Full, 2: Heavy (Select 2 for best accuracy)
+    smoothLandmarks: true,    // Reduces jitter
+    enableSegmentation: false,
+    minDetectionConfidence: 0.6, 
+    minTrackingConfidence: 0.6 
+  });
+
+  poseModel.onResults(onPoseResults);
+
+  try {
+    await poseModel.initialize();
+    showOverlay(false);
+    setStatus('running', '● LIVE');
+    
+    // UI HUD
+    document.getElementById('hud-fps').style.display = 'block';
+    document.getElementById('hud-live').classList.add('show');
+    document.getElementById('live-indicator').classList.add('show');
+    
+    sessionStart = Date.now();
+    timerInterval = setInterval(updateTimer, 1000);
+    isRunning = true;
+    rafLoop();
+  } catch (e) {
+    setStatus('idle', 'Model Error');
+  }
+}
+
+/* ─── Utility ─── */
+function updateTimer() {
+  const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+  const m = Math.floor(elapsed / 60), s = elapsed % 60;
+  document.getElementById('session-timer').textContent = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+}
+
+function setStatus(type, text) {
+  const p = document.getElementById('status-pill');
+  p.className = 'status-pill ' + type;
+  document.getElementById('status-dot').className = 'status-dot' + (type === 'running' ? ' pulse' : '');
+  document.getElementById('status-text').textContent = text;
+}
+
+function showOverlay(on, lbl = '', sub = '') {
+  const o = document.getElementById('proc-overlay');
+  o.classList.toggle('active', on);
+  if (on) {
+    document.getElementById('proc-label').textContent = lbl;
+    document.getElementById('proc-sublabel').textContent = sub;
+  }
+}
+
+function stopCamStream() {
+  if (camStream) {
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  document.getElementById('cam-video').srcObject = null;
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  document.getElementById('btn-pause').textContent = isPaused ? '▶ Resume' : '⏸ Pause';
+  setStatus(isPaused ? 'idle' : 'running', isPaused ? 'Paused' : '● LIVE');
+}
+
+function stopCamera() {
+  isRunning = false;
+  cancelAnimationFrame(rafId);
+  clearInterval(timerInterval);
+  stopCamStream();
+  setStatus('done', 'Session Ended');
+}
+
+function resetState() {
+  stopCamera();
+  isRunning = false; poseInFlight = false;
+  movBuf = []; velBuf = []; totalFrames = 0; alertFired = false;
+  bwInited = false;
+  document.getElementById('cam-start-screen').style.display = 'block';
+  document.getElementById('analysis-area').style.display = 'none';
+  document.getElementById('live-metrics').classList.remove('show');
+  document.getElementById('insight-wrap').style.display = 'none';
+  document.getElementById('alert-wrap').style.display = 'none';
+}
+
+function switchCamera() {
+  useFrontCam = !useFrontCam;
+  stopCamStream();
+  startCamera();
+}
+
+let lastAiCall = 0;
+
+async function callGroqAI(landmarks) {
+  const now = Date.now();
+  if (now - lastAiCall < 4000) return;
+  lastAiCall = now;
+
+  const keyPoints = {
+    nose:         { x: landmarks[0].x.toFixed(3),  y: landmarks[0].y.toFixed(3)  },
+    leftShoulder: { x: landmarks[11].x.toFixed(3), y: landmarks[11].y.toFixed(3) },
+    rightShoulder:{ x: landmarks[12].x.toFixed(3), y: landmarks[12].y.toFixed(3) },
+    leftElbow:    { x: landmarks[13].x.toFixed(3), y: landmarks[13].y.toFixed(3) },
+    rightElbow:   { x: landmarks[14].x.toFixed(3), y: landmarks[14].y.toFixed(3) },
+    leftWrist:    { x: landmarks[15].x.toFixed(3), y: landmarks[15].y.toFixed(3) },
+    rightWrist:   { x: landmarks[16].x.toFixed(3), y: landmarks[16].y.toFixed(3) },
+    leftHip:      { x: landmarks[23].x.toFixed(3), y: landmarks[23].y.toFixed(3) },
+    rightHip:     { x: landmarks[24].x.toFixed(3), y: landmarks[24].y.toFixed(3) }
+  };
+
+  const prompt = `You are a pediatric behavior analyst AI for NeuroBridge, monitoring a child for stress and behavioral signals.
+
+Analyze these body keypoints (normalized 0-1 screen coordinates):
+${JSON.stringify(keyPoints)}
+
+Current computed motion: ${Math.round(sStress)}%
+Session time: ${document.getElementById('session-timer').textContent}
+
+Return ONLY valid JSON, no markdown, no explanation:
+{
+  "stress": <number 0-100>,
+  "attention": <number 0-100>,
+  "calmness": <number 0-100>,
+  "behaviors": ["short behavior label", "..."],
+  "insight": "one concise sentence assessment",
+  "alertLevel": "none" or "low" or "high"
+}`;
+
+  try {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer YOUR_GROQ_API_KEY'
+      },
+      body: JSON.stringify({
+        model: 'llama3-8b-8192',
+        max_tokens: 300,
+        temperature: 0.3,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await response.json();
+    
+    if (!response.ok) {
+      console.warn('Groq API error:', data);
+      return;
+    }
+    
+    if (!data.choices || !data.choices[0]) {
+      console.warn('Groq API returned no choices');
+      return;
+    }
+    
+    const text = data.choices[0].message.content.trim();
+    const clean = text.replace(/```json|```/g, '').trim();
+    const result = JSON.parse(clean);
+    applyAiResult(result);
+  } catch (e) {
+    console.warn('Groq AI call failed:', e);
+  }
+}
+
+function applyAiResult(result) {
+  sStress = result.stress;
+  sAttn   = result.attention;
+  sCalm   = result.calmness;
+
+  document.getElementById('insight-wrap').style.display = 'block';
+  document.getElementById('insight-msg').textContent = result.insight;
+
+  const bb = document.getElementById('beh-body');
+  bb.innerHTML = '';
+  (result.behaviors || []).forEach((b, i) => {
+    const el = document.createElement('div');
+    el.className = 'beh-item';
+    el.innerHTML = `<div class="beh-bullet" style="background:var(--accent);"></div>
+      <div class="beh-text">${b}</div>
+      <span class="live-tag">AI</span>`;
+    bb.appendChild(el);
+    setTimeout(() => el.classList.add('show'), i * 80);
+  });
+
+  if (result.alertLevel === 'high' && !alertFired) {
+    alertFired = true;
+    document.getElementById('alert-box').className = 'alert-box high';
+    document.getElementById('alert-title').textContent = 'High Stress Alert';
+    document.getElementById('alert-sub').textContent = result.insight;
+    document.getElementById('alert-wrap').style.display = 'block';
+  }
+}
+function notifyClick(btn) {
+  btn.textContent = '✓ Caregiver Notified';
+  btn.disabled = true;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   WebSocket Client — Real EEG Brainwave Data from test.py
+   ═══════════════════════════════════════════════════════════ */
+let wsConnection = null;
+let eegInited = false;
+let vitalsInited = false;
+let lastEegData = null;
+let emotionHistory = [];
+
+const EEG_LABELS = {
+  delta: 'Delta (0.5-4 Hz)',
+  theta: 'Theta (4-8 Hz)',
+  lowAlpha: 'Low Alpha (8-10 Hz)',
+  highAlpha: 'High Alpha (10-12 Hz)',
+  lowBeta: 'Low Beta (12-20 Hz)',
+  highBeta: 'High Beta (20-30 Hz)',
+  lowGamma: 'Low Gamma (30-50 Hz)',
+  highGamma: 'High Gamma (50-100 Hz)'
+};
+
+function initWebSocket() {
+  const wsUrl = 'ws://127.0.0.1:8765';
+  console.log('[WS] Connecting to', wsUrl);
+
+  wsConnection = new WebSocket(wsUrl);
+
+  wsConnection.onopen = function() {
+    console.log('[WS] Connected to NeuroBridge EEG server');
+  };
+
+  wsConnection.onclose = function() {
+    console.log('[WS] Disconnected. Reconnecting in 3s...');
+    setTimeout(initWebSocket, 3000);
+  };
+
+  wsConnection.onerror = function(err) {
+    console.warn('[WS] Connection error:', err);
+  };
+
+  wsConnection.onmessage = function(event) {
+    try {
+      const data = JSON.parse(event.data);
+      handleEegData(data);
+    } catch (e) {
+      console.warn('[WS] Failed to parse message:', e);
+    }
+  };
+}
+
+function handleEegData(data) {
+  lastEegData = data;
+
+  if (data.type === 'eeg') {
+    updateRealEegDisplay(data);
+    if (data.emotion) updateEmotionDisplay(data.emotion);
+  } else if (data.type === 'extend_eeg') {
+    updateVitalsDisplay(data);
+  } else if (data.type === 'gyro') {
+    console.debug('[WS] Gyro:', data);
+  } else if (data.type === 'rr') {
+    console.debug('[WS] RR:', data);
+  }
+}
+
+function normalizeEegValue(value, maxVal) {
+  const max = maxVal || 10000;
+  return Math.min(100, Math.max(0, (value / max) * 100));
+}
+
+function updateRealEegDisplay(data) {
+  if (!eegInited) initRealEegUI();
+
+  const maxEstimates = {
+    delta: 80000, theta: 40000, lowAlpha: 12000, highAlpha: 8000,
+    lowBeta: 6000, highBeta: 3000, lowGamma: 1500, highGamma: 800
+  };
+
+  const bands = ['delta', 'theta', 'lowAlpha', 'highAlpha', 'lowBeta', 'highBeta', 'lowGamma', 'highGamma'];
+  bands.forEach(band => {
+    const val = data[band] || 0;
+    const pct = normalizeEegValue(val, maxEstimates[band]);
+    const valEl = document.getElementById('eegv-' + band);
+    const fillEl = document.getElementById('eegf-' + band);
+    if (valEl) valEl.textContent = Math.round(pct) + '%';
+    if (fillEl) fillEl.style.width = pct + '%';
+  });
+
+  const attnEl = document.getElementById('eegv-attention');
+  const medEl = document.getElementById('eegv-meditation');
+  const attnFill = document.getElementById('eegf-attention');
+  const medFill = document.getElementById('eegf-meditation');
+
+  if (attnEl) attnEl.textContent = data.attention + '%';
+  if (medEl) medEl.textContent = data.meditation + '%';
+  if (attnFill) attnFill.style.width = data.attention + '%';
+  if (medFill) medFill.style.width = data.meditation + '%';
+}
+
+function initRealEegUI() {
+  const body = document.getElementById('eeg-body');
+  const empty = document.getElementById('eeg-empty');
+  if (empty) empty.style.display = 'none';
+  eegInited = true;
+  body.innerHTML = '';
+
+  const topItems = [
+    { id: 'attention', label: 'Attention', color: '#E8A030' },
+    { id: 'meditation', label: 'Meditation', color: '#3D9970' }
+  ];
+
+  topItems.forEach((item, i) => {
+    const el = document.createElement('div');
+    el.className = 'bw-row';
+    el.innerHTML = `<div class="bw-top"><div class="bw-lbl"><div class="bw-lbl-dot" style="background:${item.color};"></div>${item.label}</div><div class="bw-pct" id="eegv-${item.id}" style="color:${item.color};">0%</div></div><div class="bw-track"><div class="bw-fill" id="eegf-${item.id}" style="background:${item.color};width:0%;"></div></div>`;
+    body.appendChild(el);
+    setTimeout(() => el.classList.add('show'), i * 100);
+  });
+
+  const bandColors = {
+    delta: '#8B5CF6', theta: '#6366F1', lowAlpha: '#10B981', highAlpha: '#34D399',
+    lowBeta: '#F59E0B', highBeta: '#EF4444', lowGamma: '#EC4899', highGamma: '#F472B6'
+  };
+
+  Object.keys(EEG_LABELS).forEach((band, i) => {
+    const el = document.createElement('div');
+    el.className = 'eeg-band';
+    const color = bandColors[band];
+    el.innerHTML = `<div class="eeg-band-top"><div class="eeg-band-lbl"><div class="eeg-band-dot" style="background:${color};"></div>${EEG_LABELS[band]}</div><div class="eeg-band-val" id="eegv-${band}" style="color:${color};">0%</div></div><div class="eeg-band-track"><div class="eeg-band-fill" id="eegf-${band}" style="background:${color};width:0%;"></div></div>`;
+    body.appendChild(el);
+    setTimeout(() => el.classList.add('show'), (i + 2) * 80);
+  });
+}
+
+function updateEmotionDisplay(emotion) {
+  document.getElementById('emotion-wrap').style.display = 'block';
+
+  const msgEl = document.getElementById('emotion-msg');
+  const state = emotion.dominant_state || 'neutral';
+  const valence = emotion.emotional_valence || 'neutral';
+  const stress = emotion.stress_level || 0;
+  const engagement = emotion.engagement || 0;
+  const relaxation = emotion.relaxation || 0;
+
+  const stateText = {
+    focused: 'The patient shows strong cognitive engagement and focused attention.',
+    relaxed: 'The patient appears calm and relaxed with low stress indicators.',
+    stressed: '⚠️ Elevated stress markers detected. Patient may be experiencing distress.',
+    drowsy: 'Reduced alertness detected. Patient may be fatigued or disengaged.',
+    alert: 'Patient is alert and attentive with moderate arousal levels.',
+    neutral: 'Patient is in a neutral emotional state with balanced brainwave activity.'
+  };
+  let assessment = stateText[state] || stateText.neutral;
+
+  if (stress > 70) {
+    assessment += ' High stress levels suggest immediate intervention may be beneficial.';
+  } else if (stress > 50) {
+    assessment += ' Moderate stress levels warrant monitoring.';
+  }
+
+  if (engagement > 70) {
+    assessment += ' Strong engagement indicates active cognitive processing.';
+  }
+
+  const badgeHtml = `<div class="emotion-state ${state}">${state.charAt(0).toUpperCase() + state.slice(1)}</div>`;
+  msgEl.innerHTML = badgeHtml + '<br>' + assessment;
+
+  emotionHistory.push({
+    timestamp: Date.now(),
+    state: state,
+    stress: stress,
+    engagement: engagement,
+    valence: valence
+  });
+
+  if (emotionHistory.length > 50) emotionHistory.shift();
+
+  if (emotionHistory.length >= 5) {
+    const recent = emotionHistory.slice(-5);
+    const avgStress = recent.reduce((sum, e) => sum + e.stress, 0) / recent.length;
+    if (avgStress > 65 && !alertFired) {
+      alertFired = true;
+      document.getElementById('alert-box').className = 'alert-box high';
+      document.getElementById('alert-title').textContent = 'Prolonged Stress Detected';
+      document.getElementById('alert-sub').textContent = `Patient has shown elevated stress for several readings. Current state: ${state}. Consider calming intervention.`;
+      document.getElementById('alert-wrap').style.display = 'block';
+    }
+  }
+}
+
+function updateVitalsDisplay(data) {
+  document.getElementById('vitals-wrap').style.display = 'block';
+
+  if (!vitalsInited) {
+    vitalsInited = true;
+    document.getElementById('vitals-empty').style.display = 'none';
+  }
+
+  const body = document.getElementById('vitals-body');
+  body.innerHTML = '';
+
+  const vitals = [
+    { icon: '🔋', bg: '#D9F0E8', label: 'Battery', value: data.battery, unit: '%' },
+    { icon: '❤️', bg: '#FDEAEA', label: 'Heart Rate', value: data.heart, unit: 'BPM' },
+    { icon: '🌡️', bg: '#FEF3DC', label: 'Temperature', value: data.temperature, unit: '°C' },
+    { icon: '📡', bg: '#DDF0F5', label: 'Signal Quality', value: data.ap, unit: '' },
+    { icon: '🦷', bg: '#FAE9DF', label: 'Gnaw Sensor', value: data.gnaw, unit: '' }
+  ];
+
+  vitals.forEach((v, i) => {
+    if (v.value !== undefined && v.value !== null) {
+      const el = document.createElement('div');
+      el.className = 'vital-item';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(-4px)';
+      el.innerHTML = `<div class="vital-icon" style="background:${v.bg};">${v.icon}</div><div class="vital-label">${v.label}</div><div class="vital-value">${v.value}<span class="vital-unit"> ${v.unit}</span></div>`;
+      body.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '1';
+        el.style.transform = 'translateY(0)';
+        el.style.transition = 'all 0.3s ease';
+      }, i * 100);
+    }
+  });
+}
+
+// Auto-connect WebSocket on page load
+document.addEventListener('DOMContentLoaded', function() {
+  initWebSocket();
+});
+
+/* ═══════════════════════════════════════════════════════════
+   Brainwave Canvas Charts, ML Engine & Session Management
+   (from HealthMate AI brainwave_monitor.js)
+   ═══════════════════════════════════════════════════════════ */
+
+const bwState = {
+  connected: false,
+  sessionId: null,
+  sessionStart: null,
+  sessionTimer: null,
+  dataBuffer: [],
+  emotionHistory: [],
+  userPatterns: {},
+  visibleBands: {
+    delta: true, theta: true, lowAlpha: true, highAlpha: true,
+    lowBeta: true, highBeta: true, lowGamma: true, highGamma: true
+  },
+  chartData: { eeg: [], attention: [], meditation: [], emotions: [] }
+};
+
+const heartRateData = [];
+
+/* ── ML Personalization Engine ── */
+class BrainwaveML {
+  constructor() {
+    this.userProfile = this.loadProfile();
+  }
+  loadProfile() {
+    try {
+      const saved = localStorage.getItem('brainwave_user_profile');
+      return saved ? JSON.parse(saved) : {
+        attentionBaseline: 50, meditationBaseline: 50, preferredTime: null,
+        stressThreshold: 70, focusThreshold: 60, recommendations: [],
+        sessionCount: 0, totalMinutes: 0
+      };
+    } catch { return { attentionBaseline: 50, meditationBaseline: 50, preferredTime: null, stressThreshold: 70, focusThreshold: 60, recommendations: [], sessionCount: 0, totalMinutes: 0 }; }
+  }
+  saveProfile() { localStorage.setItem('brainwave_user_profile', JSON.stringify(this.userProfile)); }
+  analyze(data) {
+    this.userProfile.attentionBaseline = this.userProfile.attentionBaseline * 0.95 + (data.attention || 50) * 0.05;
+    this.userProfile.meditationBaseline = this.userProfile.meditationBaseline * 0.95 + (data.meditation || 50) * 0.05;
+    const recs = [];
+    if (data.attention > this.userProfile.focusThreshold) {
+      recs.push({ type: 'success', icon: '🎯', title: 'High Focus Detected!', desc: 'Great time for complex tasks or learning.' });
+    } else if (data.attention < 30) {
+      recs.push({ type: 'warning', icon: '💤', title: 'Low Attention', desc: 'Consider a short break or meditation.' });
+    }
+    const stressScore = (100 - (data.meditation || 50)) + ((data.highBeta || 0) / 10);
+    if (stressScore > this.userProfile.stressThreshold) {
+      recs.push({ type: 'alert', icon: '😰', title: 'Elevated Stress', desc: 'Try breathing exercises or mindfulness.' });
+    }
+    if (data.meditation > 70) {
+      recs.push({ type: 'success', icon: '🧘', title: 'Deep Meditation State', desc: 'Excellent! Your mind is very relaxed.' });
+    }
+    const hour = new Date().getHours();
+    if (!this.userProfile.preferredTime) this.userProfile.preferredTime = hour;
+    this.userProfile.recommendations = recs;
+    this.saveProfile();
+    return recs;
+  }
+  getInsights() {
+    const p = this.userProfile;
+    const insights = [
+      { icon: '📊', title: 'Your Baselines', desc: `Attention: ${Math.round(p.attentionBaseline)}, Meditation: ${Math.round(p.meditationBaseline)}` },
+      { icon: '📅', title: 'Sessions', desc: `${p.sessionCount} sessions, ${Math.round(p.totalMinutes)} minutes total` }
+    ];
+    if (p.preferredTime !== null) {
+      const tl = p.preferredTime >= 12 ? 'PM' : 'AM';
+      const h = p.preferredTime % 12 || 12;
+      insights.push({ icon: '⏰', title: 'Peak Time', desc: `You tend to focus best around ${h}:00 ${tl}` });
+    }
+    return insights;
+  }
+  recordSession(duration) {
+    this.userProfile.sessionCount++;
+    this.userProfile.totalMinutes += duration / 60000;
+    this.saveProfile();
+  }
+}
+const brainwaveML = new BrainwaveML();
+
+/* ── Canvas Chart Drawing ── */
+function drawEEGChart() {
+  const canvas = document.getElementById('eegChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width;
+  const height = canvas.height;
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+  for (let y = 0; y < height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+  const bands = [
+    { key: 'delta', color: '#9C27B0', label: 'Delta' }, { key: 'theta', color: '#2196F3', label: 'Theta' },
+    { key: 'lowAlpha', color: '#4CAF50', label: 'Low Alpha' }, { key: 'highAlpha', color: '#8BC34A', label: 'High Alpha' },
+    { key: 'lowBeta', color: '#FF9800', label: 'Low Beta' }, { key: 'highBeta', color: '#FF5722', label: 'High Beta' },
+    { key: 'lowGamma', color: '#F44336', label: 'Low Gamma' }, { key: 'highGamma', color: '#E91E63', label: 'High Gamma' }
+  ];
+  const visibleBands = bands.filter(b => bwState.visibleBands[b.key]);
+  if (visibleBands.length === 0) { ctx.fillStyle = '#999'; ctx.font = '14px DM Sans, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('No bands selected', width / 2, height / 2); return; }
+  const bandHeight = height / visibleBands.length;
+  visibleBands.forEach((band, bandIdx) => {
+    const data = bwState.chartData.eeg.filter(d => d[band.key] !== undefined);
+    if (data.length < 2) return;
+    const yBase = bandIdx * bandHeight;
+    const recent = data.slice(-100);
+    const values = recent.map(d => d[band.key] || 0);
+    const minVal = Math.min(...values);
+    const maxVal = Math.max(...values);
+    const range = maxVal - minVal || 1;
+    ctx.fillStyle = band.color + '10';
+    ctx.fillRect(0, yBase, width, bandHeight);
+    ctx.strokeStyle = band.color; ctx.lineWidth = 2; ctx.beginPath();
+    const step = width / 100;
+    recent.forEach((point, i) => {
+      const x = i * step;
+      const nv = (point[band.key] - minVal) / range;
+      const y = yBase + bandHeight - (nv * bandHeight * 0.8) - (bandHeight * 0.1);
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    });
+    ctx.stroke();
+    ctx.fillStyle = band.color; ctx.font = 'bold 10px DM Sans, sans-serif'; ctx.textAlign = 'left';
+    ctx.fillText(band.label, 6, yBase + 13);
+  });
+}
+
+function drawEmotionChart() {
+  const canvas = document.getElementById('emotionChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width; const height = canvas.height;
+  ctx.clearRect(0, 0, width, height);
+  const data = bwState.chartData.attention;
+  if (data.length < 2) { ctx.fillStyle = '#999'; ctx.font = '12px DM Sans, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Waiting for data...', width / 2, height / 2); return; }
+  ctx.strokeStyle = '#E8A030'; ctx.lineWidth = 2; ctx.beginPath();
+  const recent = data.slice(-100); const step = width / 100;
+  recent.forEach((val, i) => { const x = i * step; const y = height - (val / 100 * height * 0.9) - 10; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  ctx.strokeStyle = '#4A90A4'; ctx.beginPath();
+  const medData = bwState.chartData.meditation.slice(-100);
+  medData.forEach((val, i) => { const x = i * step; const y = height - (val / 100 * height * 0.9) - 10; if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  ctx.stroke();
+  ctx.fillStyle = '#E8A030'; ctx.font = 'bold 10px DM Sans, sans-serif'; ctx.textAlign = 'left'; ctx.fillText('● Attention', 6, 16);
+  ctx.fillStyle = '#4A90A4'; ctx.fillText('● Meditation', 90, 16);
+}
+
+function drawHeartRateChart() {
+  const canvas = document.getElementById('heartRateChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const width = canvas.width; const height = canvas.height;
+  ctx.clearRect(0, 0, width, height);
+  ctx.strokeStyle = '#e0e0e0'; ctx.lineWidth = 1;
+  for (let y = 0; y < height; y += 40) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(width, y); ctx.stroke(); }
+  if (heartRateData.length < 2) { ctx.fillStyle = '#999'; ctx.font = '12px DM Sans, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Waiting for heart rate...', width / 2, height / 2); return; }
+  const values = heartRateData.map(d => d.value);
+  const minHR = Math.min(...values) - 5; const maxHR = Math.max(...values) + 5;
+  const range = maxHR - minHR || 1;
+  ctx.strokeStyle = '#f44336'; ctx.lineWidth = 2; ctx.beginPath();
+  const step = width / 100;
+  heartRateData.slice(-100).forEach((point, i) => {
+    const x = i * step; const nv = (point.value - minHR) / range;
+    const y = height - (nv * height * 0.8) - (height * 0.1);
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  const avgHR = values.reduce((a, b) => a + b, 0) / values.length;
+  const avgY = height - ((avgHR - minHR) / range * height * 0.8) - (height * 0.1);
+  ctx.strokeStyle = '#FF9800'; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(0, avgY); ctx.lineTo(width, avgY); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#f44336'; ctx.font = 'bold 10px DM Sans, sans-serif'; ctx.textAlign = 'left';
+  ctx.fillText('❤️ HR (BPM)', 6, 16);
+  ctx.fillStyle = '#FF9800'; ctx.fillText(`Avg: ${Math.round(avgHR)}`, width - 60, avgY - 4);
+}
+
+/* ── Process Brainwave Data ── */
+function processBrainwaveData(data) {
+  bwState.dataBuffer.push(data);
+  if (bwState.dataBuffer.length > 1000) bwState.dataBuffer = bwState.dataBuffer.slice(-1000);
+  bwState.chartData.eeg.push(data);
+  bwState.chartData.attention.push(data.attention || 0);
+  bwState.chartData.meditation.push(data.meditation || 0);
+  const recs = brainwaveML.analyze(data);
+  updateMLRecommendations(recs);
+  drawEEGChart();
+  drawEmotionChart();
+}
+
+function updateMLRecommendations(recommendations) {
+  const container = document.getElementById('mlRecommendations');
+  if (!container) return;
+  if (recommendations.length === 0) { container.innerHTML = '<div class="empty-state">📊 Monitoring brainwave patterns...</div>'; return; }
+  container.innerHTML = recommendations.map(rec =>
+    `<div class="bw-ml-rec ${rec.type}"><div class="bw-ml-rec-title">${rec.icon} ${rec.title}</div><div class="bw-ml-rec-desc">${rec.desc}</div></div>`
+  ).join('');
+  const insightsContainer = document.getElementById('mlInsights');
+  const insightsContent = document.getElementById('mlInsightsContent');
+  if (insightsContainer && insightsContent) {
+    insightsContainer.style.display = 'block';
+    const insights = brainwaveML.getInsights();
+    insightsContent.innerHTML = insights.map(ins =>
+      `<div class="bw-ml-insight"><div class="bw-ml-insight-title">${ins.icon} ${ins.title}</div><div class="bw-ml-insight-desc">${ins.desc}</div></div>`
+    ).join('');
+  }
+}
+
+/* ── Band Visibility Toggles ── */
+function createBandToggles() {
+  const bands = [
+    { key: 'delta', label: 'Delta', color: '#9C27B0' }, { key: 'theta', label: 'Theta', color: '#2196F3' },
+    { key: 'lowAlpha', label: 'L. Alpha', color: '#4CAF50' }, { key: 'highAlpha', label: 'H. Alpha', color: '#8BC34A' },
+    { key: 'lowBeta', label: 'L. Beta', color: '#FF9800' }, { key: 'highBeta', label: 'H. Beta', color: '#FF5722' },
+    { key: 'lowGamma', label: 'L. Gamma', color: '#F44336' }, { key: 'highGamma', label: 'H. Gamma', color: '#E91E63' }
+  ];
+  const togglesDiv = document.getElementById('bandToggles');
+  if (!togglesDiv) return;
+  togglesDiv.innerHTML = bands.map(band =>
+    `<label class="bw-band-toggle"><input type="checkbox" data-band="${band.key}" ${bwState.visibleBands[band.key] ? 'checked' : ''} onchange="toggleBandVisibility('${band.key}', this.checked)" style="accent-color:${band.color}" /><span style="color:${band.color}">${band.label}</span></label>`
+  ).join('');
+}
+
+window.toggleBandVisibility = (bandKey, visible) => {
+  bwState.visibleBands[bandKey] = visible;
+  drawEEGChart();
+};
+
+/* ── Session Management ── */
+window.startBrainwaveSession = () => {
+  bwState.sessionId = 'session_' + Date.now();
+  bwState.sessionStart = Date.now();
+  document.getElementById('startSessionBtn').disabled = true;
+  document.getElementById('endSessionBtn').disabled = false;
+  bwState.sessionTimer = setInterval(updateSessionTimer, 1000);
+  document.getElementById('bw-ml-wrap').style.display = 'block';
+};
+
+window.endBrainwaveSession = () => {
+  if (!bwState.sessionId) return;
+  const duration = Date.now() - bwState.sessionStart;
+  brainwaveML.recordSession(duration);
+  bwState.sessionId = null; bwState.sessionStart = null;
+  document.getElementById('startSessionBtn').disabled = false;
+  document.getElementById('endSessionBtn').disabled = true;
+  if (bwState.sessionTimer) { clearInterval(bwState.sessionTimer); bwState.sessionTimer = null; }
+  document.getElementById('sessionTimer').textContent = '00:00:00';
+};
+
+function updateSessionTimer() {
+  if (!bwState.sessionStart) return;
+  const elapsed = Date.now() - bwState.sessionStart;
+  const h = Math.floor(elapsed / 3600000);
+  const m = Math.floor((elapsed % 3600000) / 60000);
+  const s = Math.floor((elapsed % 60000) / 1000);
+  document.getElementById('sessionTimer').textContent =
+    `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+}
+
+/* ── Show chart sections when EEG data arrives ── */
+function showBrainwaveCharts() {
+  document.getElementById('bw-charts-wrap').style.display = 'block';
+  document.getElementById('bw-ml-wrap').style.display = 'block';
+  if (!document.getElementById('bandToggles').children.length) createBandToggles();
+}
+
+/* ── Hook into existing EEG data handler ── */
+const _origHandleEegData = handleEegData;
+handleEegData = function(data) {
+  _origHandleEegData(data);
+  if (data.type === 'eeg') {
+    processBrainwaveData(data);
+    heartRateData.push({ value: data.emotion ? data.emotion.stress_level || 0 : 0, timestamp: Date.now() });
+    if (heartRateData.length > 100) heartRateData.shift();
+    drawHeartRateChart();
+    if (bwState.chartData.eeg.length === 1) showBrainwaveCharts();
+  } else if (data.type === 'extend_eeg' && data.heart) {
+    heartRateData.push({ value: data.heart, timestamp: Date.now() });
+    if (heartRateData.length > 100) heartRateData.shift();
+    drawHeartRateChart();
+    if (bwState.chartData.eeg.length === 0) {
+      // Show charts even with just heart rate
+      document.getElementById('bw-charts-wrap').style.display = 'block';
+      document.getElementById('bw-ml-wrap').style.display = 'block';
+      if (!document.getElementById('bandToggles').children.length) createBandToggles();
+      drawHeartRateChart();
+    }
+  }
+};
+</script>
+</body>
+</html>
